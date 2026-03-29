@@ -1,0 +1,99 @@
+@page
+@model clinica.Pages.Consultas.IndexModel
+@using clinica.Models
+@{
+    ViewData["Title"] = "Historial de Consultas";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h2 class="clinic-title mb-1">
+            <i class="bi bi-clock-history text-success me-2"></i>Historial de Consultas
+        </h2>
+        @if (!string.IsNullOrEmpty(Model.CodigoPaciente))
+        {
+            <span class="badge bg-primary">Filtrado por paciente: @Model.CodigoPaciente</span>
+            <a asp-page="/Consultas/Index" class="btn btn-sm btn-outline-secondary ms-2">Ver todos</a>
+        }
+    </div>
+    <a asp-page="/Consultas/Agendar" class="btn btn-success">
+        <i class="bi bi-calendar-plus me-1"></i> Agendar Consulta
+    </a>
+</div>
+
+@if (!Model.Consultas.Any())
+{
+    <div class="alert alert-info text-center py-4">
+        <i class="bi bi-calendar-x fs-3 d-block mb-2"></i>
+        No hay consultas registradas.
+        <a asp-page="/Consultas/Agendar">Agenda la primera consulta</a>.
+    </div>
+}
+else
+{
+    <div class="row g-3">
+        @foreach (var c in Model.Consultas)
+        {
+            var badgeClass = c.Estado switch
+            {
+                EstadoConsulta.Programada  => "bg-primary",
+                EstadoConsulta.EnCurso     => "bg-warning text-dark",
+                EstadoConsulta.Completada  => "bg-success",
+                EstadoConsulta.Cancelada   => "bg-danger",
+                _                         => "bg-secondary"
+            };
+
+            <div class="col-12">
+                <div class="card shadow-sm border-0 border-start border-4
+                    @(c.Estado == EstadoConsulta.Programada ? "border-primary" :
+                      c.Estado == EstadoConsulta.Completada ? "border-success" :
+                      c.Estado == EstadoConsulta.Cancelada  ? "border-danger"  : "border-warning")">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between align-items-start flex-wrap gap-2">
+                            <div>
+                                <h6 class="mb-1">
+                                    <span class="text-muted">#@c.Id</span> —
+                                    <strong>@c.Paciente.NombreCompleto</strong>
+                                    <span class="text-muted">(@c.Paciente.Codigo)</span>
+                                </h6>
+                                <div class="text-muted small">
+                                    <i class="bi bi-calendar3 me-1"></i>@c.FechaConsulta.ToString("dd/MM/yyyy HH:mm")
+                                    &nbsp;|&nbsp;
+                                    <i class="bi bi-person-badge me-1"></i>Dr(a). @c.Medico.NombreCompleto
+                                    &nbsp;—&nbsp;
+                                    <span class="text-primary">@c.Medico.EspecialidadNombre</span>
+                                </div>
+                            </div>
+                            <span class="badge @badgeClass fs-6">@c.Estado</span>
+                        </div>
+
+                        <hr class="my-2" />
+
+                        <div class="row small">
+                            <div class="col-md-4">
+                                <strong>Motivo:</strong>
+                                <p class="mb-0 text-muted">@c.Motivo</p>
+                            </div>
+                            <div class="col-md-4">
+                                <strong>Diagnóstico:</strong>
+                                <p class="mb-0 text-muted">
+                                    @(string.IsNullOrEmpty(c.Diagnostico) ? "Pendiente" : c.Diagnostico)
+                                </p>
+                            </div>
+                            <div class="col-md-4">
+                                <strong>Tratamiento:</strong>
+                                <p class="mb-0 text-muted">
+                                    @(string.IsNullOrEmpty(c.Tratamiento) ? "Pendiente" : c.Tratamiento)
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+
+    <div class="mt-3 text-muted small">
+        Mostrando <strong>@Model.Consultas.Count</strong> consulta(s)
+    </div>
+}

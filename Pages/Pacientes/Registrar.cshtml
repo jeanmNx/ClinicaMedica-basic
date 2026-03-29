@@ -1,0 +1,102 @@
+@page
+@model clinica.Pages.Pacientes.RegistrarModel
+@{
+    ViewData["Title"] = "Registrar Paciente";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2 class="clinic-title"><i class="bi bi-person-plus-fill text-primary me-2"></i>Registrar Nuevo Paciente</h2>
+    <a asp-page="/Pacientes/Index" class="btn btn-outline-secondary">
+        <i class="bi bi-arrow-left me-1"></i> Volver
+    </a>
+</div>
+
+@if (Model.MensajeExito != null)
+{
+    <div class="alert alert-success alert-dismissible fade show" role="alert">
+        <i class="bi bi-check-circle-fill me-2"></i>@Model.MensajeExito
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+}
+@if (Model.MensajeError != null)
+{
+    <div class="alert alert-danger alert-dismissible fade show" role="alert">
+        <i class="bi bi-exclamation-triangle-fill me-2"></i>@Model.MensajeError
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+}
+
+<div class="card shadow-sm">
+    <div class="card-header bg-primary text-white">
+        <i class="bi bi-clipboard2-pulse me-2"></i>Datos del Paciente
+    </div>
+    <div class="card-body">
+        <form method="post">
+            <div class="row g-3">
+                <div class="col-md-4">
+                    <label asp-for="Input.Codigo" class="form-label fw-semibold"></label>
+                    <input asp-for="Input.Codigo" class="form-control" placeholder="Ej: PAC004" />
+                    <span asp-validation-for="Input.Codigo" class="text-danger small"></span>
+                </div>
+                <div class="col-md-4">
+                    <label asp-for="Input.Expediente" class="form-label fw-semibold"></label>
+                    <input asp-for="Input.Expediente" class="form-control" placeholder="Ej: EXP-0004" />
+                    <span asp-validation-for="Input.Expediente" class="text-danger small"></span>
+                </div>
+                <div class="col-md-4">
+                    <label asp-for="Input.Edad" class="form-label fw-semibold"></label>
+                    <input asp-for="Input.Edad" type="number" class="form-control" placeholder="Ej: 35" min="0" max="120" />
+                    <span asp-validation-for="Input.Edad" class="text-danger small"></span>
+                </div>
+                <div class="col-md-6">
+                    <label asp-for="Input.Nombre" class="form-label fw-semibold"></label>
+                    <input asp-for="Input.Nombre" class="form-control" placeholder="Nombre(s)" />
+                    <span asp-validation-for="Input.Nombre" class="text-danger small"></span>
+                </div>
+                <div class="col-md-6">
+                    <label asp-for="Input.Apellido" class="form-label fw-semibold"></label>
+                    <input asp-for="Input.Apellido" class="form-control" placeholder="Apellido(s)" />
+                    <span asp-validation-for="Input.Apellido" class="text-danger small"></span>
+                </div>
+                <div class="col-md-6">
+                    <label asp-for="Input.Telefono" class="form-label fw-semibold"></label>
+                    <input asp-for="Input.Telefono" class="form-control" placeholder="Ej: 5555-2004" />
+                    <span asp-validation-for="Input.Telefono" class="text-danger small"></span>
+                </div>
+                <div class="col-md-6">
+                    <label asp-for="Input.Correo" class="form-label fw-semibold"></label>
+                    <input asp-for="Input.Correo" type="email" class="form-control" placeholder="correo@ejemplo.com" />
+                    <span asp-validation-for="Input.Correo" class="text-danger small"></span>
+                </div>
+                <div class="col-12">
+                    <label asp-for="Input.Diagnostico" class="form-label fw-semibold"></label>
+                    <textarea asp-for="Input.Diagnostico" class="form-control" rows="2"
+                              placeholder="Diagnóstico o antecedentes previos (opcional)..."></textarea>
+                    <span asp-validation-for="Input.Diagnostico" class="text-danger small"></span>
+                </div>
+            </div>
+
+            <hr class="my-4" />
+
+            <div class="d-flex gap-2">
+                <button type="submit" class="btn btn-primary">
+                    <i class="bi bi-save me-1"></i> Registrar Paciente
+                </button>
+                <a asp-page="/Pacientes/Index" class="btn btn-outline-secondary">Cancelar</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="card mt-4 border-info">
+    <div class="card-body text-muted small">
+        <i class="bi bi-lightbulb text-warning me-1"></i>
+        <strong>POO aplicada:</strong> La clase <code>Paciente</code> hereda de <code>Persona</code> (clase abstracta).
+        Los datos se validan mediante encapsulación en las propiedades de la clase base.
+        El método <code>MostrarInfo()</code> implementa polimorfismo al sobrescribir el comportamiento abstracto de <code>Persona</code>.
+    </div>
+</div>
+
+@section Scripts {
+    @{ await Html.RenderPartialAsync("_ValidationScriptsPartial"); }
+}

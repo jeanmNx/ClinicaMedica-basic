@@ -1,0 +1,135 @@
+@page
+@model clinica.Pages.Consultas.AgendarModel
+@{
+    ViewData["Title"] = "Agendar Consulta";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2 class="clinic-title"><i class="bi bi-calendar-plus-fill text-success me-2"></i>Agendar Consulta</h2>
+    <a asp-page="/Consultas/Index" class="btn btn-outline-secondary">
+        <i class="bi bi-arrow-left me-1"></i> Historial
+    </a>
+</div>
+
+@if (Model.MensajeExito != null)
+{
+    <div class="alert alert-success alert-dismissible fade show" role="alert">
+        <i class="bi bi-check-circle-fill me-2"></i>@Model.MensajeExito
+        <a asp-page="/Consultas/Index" class="alert-link ms-2">Ver historial</a>
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+}
+@if (Model.MensajeError != null)
+{
+    <div class="alert alert-danger alert-dismissible fade show" role="alert">
+        <i class="bi bi-exclamation-triangle-fill me-2"></i>@Model.MensajeError
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+}
+
+<div class="row g-4">
+    <div class="col-lg-8">
+        <div class="card shadow-sm">
+            <div class="card-header bg-success text-white">
+                <i class="bi bi-clipboard2-check me-2"></i>Datos de la Consulta
+            </div>
+            <div class="card-body">
+                <form method="post">
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label asp-for="Input.CodigoPaciente" class="form-label fw-semibold"></label>
+                            <select asp-for="Input.CodigoPaciente" class="form-select">
+                                <option value="">-- Seleccionar Paciente --</option>
+                                @foreach (var p in Model.Pacientes)
+                                {
+                                    <option value="@p.Codigo">@p.Codigo — @p.NombreCompleto</option>
+                                }
+                            </select>
+                            <span asp-validation-for="Input.CodigoPaciente" class="text-danger small"></span>
+                        </div>
+                        <div class="col-md-6">
+                            <label asp-for="Input.CodigoMedico" class="form-label fw-semibold"></label>
+                            <select asp-for="Input.CodigoMedico" class="form-select">
+                                <option value="">-- Seleccionar Médico --</option>
+                                @foreach (var m in Model.Medicos)
+                                {
+                                    <option value="@m.CodigoMedico">
+                                        @m.CodigoMedico — Dr(a). @m.NombreCompleto (@m.EspecialidadNombre)
+                                    </option>
+                                }
+                            </select>
+                            <span asp-validation-for="Input.CodigoMedico" class="text-danger small"></span>
+                        </div>
+                        <div class="col-12">
+                            <label asp-for="Input.FechaConsulta" class="form-label fw-semibold"></label>
+                            <input asp-for="Input.FechaConsulta" type="datetime-local" class="form-control"
+                                   value="@Model.Input.FechaConsulta.ToString("yyyy-MM-ddTHH:mm")" />
+                            <span asp-validation-for="Input.FechaConsulta" class="text-danger small"></span>
+                        </div>
+                        <div class="col-12">
+                            <label asp-for="Input.Motivo" class="form-label fw-semibold"></label>
+                            <textarea asp-for="Input.Motivo" class="form-control" rows="4"
+                                      placeholder="Describa el motivo principal de la consulta..."></textarea>
+                            <span asp-validation-for="Input.Motivo" class="text-danger small"></span>
+                        </div>
+                    </div>
+
+                    <hr class="my-4" />
+
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-success">
+                            <i class="bi bi-calendar-check me-1"></i> Confirmar Cita
+                        </button>
+                        <a asp-page="/Consultas/Index" class="btn btn-outline-secondary">Cancelar</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-4">
+        <div class="card border-info mb-3">
+            <div class="card-header bg-info text-white">
+                <i class="bi bi-info-circle me-2"></i>Médicos Disponibles
+            </div>
+            <div class="card-body p-0">
+                <ul class="list-group list-group-flush">
+                    @if (!Model.Medicos.Any())
+                    {
+                        <li class="list-group-item text-muted text-center py-3">
+                            No hay médicos disponibles.
+                        </li>
+                    }
+                    else
+                    {
+                        @foreach (var m in Model.Medicos)
+                        {
+                            <li class="list-group-item">
+                                <div class="fw-semibold small">Dr(a). @m.NombreCompleto</div>
+                                <div class="text-muted small">
+                                    <i class="bi bi-award me-1 text-primary"></i>@m.EspecialidadNombre
+                                </div>
+                            </li>
+                        }
+                    }
+                </ul>
+            </div>
+        </div>
+
+        <div class="card border-warning">
+            <div class="card-body text-muted small">
+                <i class="bi bi-lightbulb text-warning me-1"></i>
+                <strong>POO aplicada:</strong> El método
+                <code>AgendarConsulta()</code> en <code>ClinicaService</code>
+                trabaja con referencias polimórficas de <code>Persona</code>
+                (a través de <code>Paciente</code> y <code>Medico</code>), 
+                demostrando cómo una base común sirve para especializar
+                distintos roles del sistema.
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{ await Html.RenderPartialAsync("_ValidationScriptsPartial"); }
+}

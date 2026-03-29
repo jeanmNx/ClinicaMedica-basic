@@ -1,0 +1,141 @@
+@page
+@model clinica.Pages.Pacientes.BuscarModel
+@{
+    ViewData["Title"] = "Buscar Paciente";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2 class="clinic-title"><i class="bi bi-search text-primary me-2"></i>Buscar Paciente por Código</h2>
+    <a asp-page="/Pacientes/Index" class="btn btn-outline-secondary">
+        <i class="bi bi-arrow-left me-1"></i> Volver
+    </a>
+</div>
+
+<div class="card shadow-sm mb-4">
+    <div class="card-body">
+        <form method="get" class="row g-3 align-items-end">
+            <div class="col-md-6">
+                <label for="Codigo" class="form-label fw-semibold">Código del Paciente</label>
+                <input type="text" name="Codigo" id="Codigo" value="@Model.Codigo"
+                       class="form-control form-control-lg" placeholder="Ej: PAC001" />
+            </div>
+            <div class="col-md-3">
+                <button type="submit" class="btn btn-primary btn-lg w-100">
+                    <i class="bi bi-search me-1"></i> Buscar
+                </button>
+            </div>
+            <div class="col-md-3">
+                <a asp-page="/Pacientes/Buscar" class="btn btn-outline-secondary btn-lg w-100">
+                    <i class="bi bi-x-circle me-1"></i> Limpiar
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+
+@if (Model.BusquedaRealizada)
+{
+    @if (Model.PacienteEncontrado is null)
+    {
+        <div class="alert alert-warning text-center py-4">
+            <i class="bi bi-person-x fs-2 d-block mb-2"></i>
+            No se encontró ningún paciente con el código <strong>"@Model.Codigo"</strong>.
+        </div>
+    }
+    else
+    {
+        var p = Model.PacienteEncontrado;
+        <div class="card border-success shadow">
+            <div class="card-header bg-success text-white d-flex justify-content-between align-items-center">
+                <span><i class="bi bi-person-check-fill me-2"></i>Paciente Encontrado</span>
+                <span class="badge bg-white text-success fs-6">@p.Codigo</span>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <h4 class="mb-3">@p.NombreCompleto</h4>
+                        <dl class="row">
+                            <dt class="col-sm-5">Expediente:</dt>
+                            <dd class="col-sm-7"><code>@p.Expediente</code></dd>
+                            <dt class="col-sm-5">Edad:</dt>
+                            <dd class="col-sm-7">@p.Edad años</dd>
+                            <dt class="col-sm-5">Teléfono:</dt>
+                            <dd class="col-sm-7">@p.Telefono</dd>
+                            <dt class="col-sm-5">Correo:</dt>
+                            <dd class="col-sm-7">@p.Correo</dd>
+                            <dt class="col-sm-5">Fecha de ingreso:</dt>
+                            <dd class="col-sm-7">@p.FechaIngreso.ToString("dd/MM/yyyy")</dd>
+                        </dl>
+                    </div>
+                    <div class="col-md-6">
+                        <h6 class="text-muted">Información del sistema (polimorfismo):</h6>
+                        <div class="bg-dark text-success font-monospace p-3 rounded small">
+                            @p.MostrarInfo()
+                        </div>
+                        @if (!string.IsNullOrEmpty(p.Diagnostico))
+                        {
+                            <div class="mt-3">
+                                <h6>Diagnóstico previo:</h6>
+                                <p class="text-muted">@p.Diagnostico</p>
+                            </div>
+                        }
+                    </div>
+                </div>
+            </div>
+            <div class="card-footer d-flex gap-2">
+                <a asp-page="/Consultas/Agendar"
+                   asp-route-codigoPaciente="@p.Codigo"
+                   class="btn btn-success">
+                    <i class="bi bi-calendar-plus me-1"></i> Agendar Consulta
+                </a>
+                <a asp-page="/Consultas/Index"
+                   asp-route-codigoPaciente="@p.Codigo"
+                   class="btn btn-outline-primary">
+                    <i class="bi bi-clock-history me-1"></i> Ver Historial
+                </a>
+            </div>
+        </div>
+
+        @if (Model.HistorialConsultas.Any())
+        {
+            <h5 class="mt-4 mb-3"><i class="bi bi-clipboard2-pulse me-2"></i>Historial de Consultas</h5>
+            <div class="table-responsive">
+                <table class="table table-sm table-bordered table-hover">
+                    <thead class="table-secondary">
+                        <tr>
+                            <th>#</th>
+                            <th>Fecha</th>
+                            <th>Médico</th>
+                            <th>Especialidad</th>
+                            <th>Motivo</th>
+                            <th>Estado</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var c in Model.HistorialConsultas)
+                        {
+                            <tr>
+                                <td>@c.Id</td>
+                                <td>@c.FechaConsulta.ToString("dd/MM/yyyy HH:mm")</td>
+                                <td>Dr(a). @c.Medico.NombreCompleto</td>
+                                <td>@c.Medico.EspecialidadNombre</td>
+                                <td>@c.Motivo</td>
+                                <td>
+                                    <span class="badge @(c.Estado == clinica.Models.EstadoConsulta.Completada ? "bg-success" : c.Estado == clinica.Models.EstadoConsulta.Programada ? "bg-primary" : "bg-secondary")">
+                                        @c.Estado
+                                    </span>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+        else
+        {
+            <div class="alert alert-secondary mt-3">
+                <i class="bi bi-info-circle me-2"></i>Este paciente no tiene consultas registradas aún.
+            </div>
+        }
+    }
+}
